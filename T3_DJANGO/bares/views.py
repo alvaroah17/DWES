@@ -3,9 +3,12 @@ from django.http import HttpResponse, HttpResponseNotFound
 from django.utils.html import escape
 
 BARES = [
-    {"id": 1, "nombre": "Casa Felipe", "barrio": "La Viña"},
-    {"id": 2, "nombre": "El Faro", "barrio": "El Pópulo"},
-    {"id": 3, "nombre": "Bar Cañailla", "barrio": "La Viña"},
+    {"id": 1, "nombre": "Casa Felipe", "barrio": "La Viña",
+     "especialidad": "tortillitas de camarones", "precio": 18},
+    {"id": 2, "nombre": "El Faro", "barrio": "El Pópulo",
+     "especialidad": "choco frito", "precio": 30},
+    {"id": 3, "nombre": "Bar Cañailla", "barrio": "La Viña",
+     "especialidad": "cañailla", "precio": 22},
 ]
 
 # Create your views here.
@@ -17,7 +20,8 @@ def portada(request):
     )
 
 def listado(request):
-    return HttpResponse("Aquí irá el listado de bares.")
+    contexto = {"bares": BARES}
+    return render(request, "bares/listado.html", contexto)
 
 def inspector(request):
     return HttpResponse(
@@ -35,7 +39,5 @@ def buscar(request):
 def detalle (request,pk):
     for bar in BARES:
         if bar["id"] == pk:
-            return HttpResponse(
-                f"<h1>{bar['nombre']}</h1><p>Barrio: {bar['barrio']}</p>"
-            )
+            return render(request, "bares/detalle.html", {"bar" : bar})
     return HttpResponseNotFound("No hay ningún bar con ese identificador.")
