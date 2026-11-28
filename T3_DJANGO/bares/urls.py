@@ -10,5 +10,4 @@ urlpatterns = [
     path("bares/<int:pk>/", views.detalle, name="detalle"),
     path("acerca/", views.acerca, name="acerca"),
     path("bares/<int:pk>/plato/", views.plato, name="plato"),
-
 ]

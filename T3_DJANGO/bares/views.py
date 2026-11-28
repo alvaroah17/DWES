@@ -55,6 +55,7 @@ def plato(request, pk):
         if bar["id"] == pk:
             return HttpResponse (f"{bar["especialidad"]} del {bar["nombre"]} {bar["id"]}")
     return HttpResponseNotFound(f"No se ha podido encontrar el plato porque no hay ningún bar con ese identificador: {escape(pk)}.")
+
 #PREGUNTAS:
 # ¿cuántos argumentos captura esa ruta y cuáles?
 # Captura pk que es el entero que metemos en la URL para coger el bar mediante su ID 
