@@ -4,21 +4,26 @@ from django.utils.html import escape
 
 BARES = [
     {"id": 1, "nombre": "Casa Felipe", "barrio": "La Viña",
-     "especialidad": "tortillitas de camarones", "precio": 18},
+     "especialidad": "tortillitas de camarones", "precio": 18, "fundado": 1952},
     {"id": 2, "nombre": "El Faro", "barrio": "El Pópulo",
-     "especialidad": "choco frito", "precio": 30},
+     "especialidad": "choco frito", "precio": 30, "fundado": 1964},
     {"id": 3, "nombre": "Bar Cañailla", "barrio": "La Viña",
-     "especialidad": "cañailla", "precio": 22},
+     "especialidad": "cañailla", "precio": 22, "fundado": 1987},
+    {"id": 4, "nombre": 'Bar "La Esquina" & Co.', "barrio": "El Pópulo",
+     "especialidad": "montaditos", "precio": 15, "fundado": 2001},
+    {"id": 5, "nombre": "<b>Bar</b> Inventado", "barrio": "La Viña",
+     "especialidad": "nada", "precio": 0, "fundado": 2026},
 ]
 
 # Create your views here.
+"""
 def portada(request):
     #import ipdb; ipdb.set_trace()
     return HttpResponse(
         "<h1>De tapeo por Cádiz</h1>"
         "<p>Guía de bares del casco antiguo. En obras</p>"
     )
-
+"""
 def listado(request):
     #return HttpResponse("Esto es una prueba de 'content_type' en texto plano (no interpreta etiquetas y tiene otro formato de letra) en UTF-8 (por eso se ven las tildes): <b> Álvaro </b> ", content_type="text/plain; charset=utf-8",)
     contexto = {"bares": BARES}
@@ -56,8 +61,28 @@ def plato(request, pk):
             return HttpResponse (f"{bar["especialidad"]} del {bar["nombre"]} {bar["id"]}")
     return HttpResponseNotFound(f"No se ha podido encontrar el plato porque no hay ningún bar con ese identificador: {escape(pk)}.")
 
-#PREGUNTAS:
+def portada(request):
+    dicc_contador = {}
+    for bar in BARES:
+        if bar["barrio"] not in dicc_contador:
+            dicc_contador[bar["barrio"]] = 1
+        else:
+            dicc_contador[bar["barrio"]] += 1
+    contexto = {"bares": BARES, "conteo":dicc_contador}
+    return render(request, "bares/portada.html", contexto)
+
+#PREGUNTAS 04. La petición. HttpRequest y GET:
 # ¿cuántos argumentos captura esa ruta y cuáles?
 # Captura pk que es el entero que metemos en la URL para coger el bar mediante su ID 
 # ¿Qué aporta a la vista el segmento fijo plato/: dato, o solo dirección? Esa diferencia entre segmento capturado y segmento fijo es la que importa.
 # Una direccion
+
+#PREGUNTAS 05. Plantillas y contexto
+# EXPLICACION: 
+# Pues antes sin |safe no confia entonces lo escapaba automaticamente por el render y 
+# el navegador las muestra como texto pero no las interpreta y por eso no se le aplica 
+# la etiqueta <b>negrita</b> por ejemplo
+#
+# Pero despues al ponerle |safe confia y el escapado se desactiva y lo interpreta
+# como una etiqueta real poniendolo en negrita en vez de con las etiquetas como si fuera texto
+# entonces lo peligroso seria que si fuera un <script> pues se ejecutaria tambien por inyeccion HTML

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block titulo%} Bares  - De tapeo por Cádiz {% endblock %}
+
+{%block contenido%}
+    <p>Numero de bares: {{bares|length}}</p>
+    
+    <ul>
+        {% for barrio, numero_bares in conteo.items %}
+        <li>
+            {{barrio}}: {{numero_bares}} 
+        </li>
+        {% empty %}
+            <li>No hay bares (todavía).</li>
+        {% endfor %}
+    </ul>
+{% endblock %}
