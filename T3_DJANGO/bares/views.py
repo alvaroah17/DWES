@@ -2,6 +2,8 @@ from django.shortcuts import render
 from django.http import HttpResponse, HttpResponseNotFound
 from django.utils.html import escape
 
+from . import datos
+
 BARES = [
     {"id": 1, "nombre": "Casa Felipe", "barrio": "La Viña",
      "especialidad": "tortillitas de camarones", "precio": 18, "fundado": 1952},
@@ -16,17 +18,14 @@ BARES = [
 ]
 
 # Create your views here.
-"""
+
 def portada(request):
-    #import ipdb; ipdb.set_trace()
-    return HttpResponse(
-        "<h1>De tapeo por Cádiz</h1>"
-        "<p>Guía de bares del casco antiguo. En obras</p>"
-    )
-"""
+    contexto = {"bares": datos.listar_bares()}
+    return render(request, "bares/portada.html", contexto)
+
 def listado(request):
     #return HttpResponse("Esto es una prueba de 'content_type' en texto plano (no interpreta etiquetas y tiene otro formato de letra) en UTF-8 (por eso se ven las tildes): <b> Álvaro </b> ", content_type="text/plain; charset=utf-8",)
-    contexto = {"bares": BARES}
+    contexto = {"bares": datos.listar_bares()}
     return render(request, "bares/listado.html", contexto)
 
 def inspector(request):
@@ -38,18 +37,36 @@ def inspector(request):
         f"navegador: {request.headers.get("User-Agent", "desconocido")}\n",
         content_type="text/plain; charset=utf-8"
         )
-def buscar(request):
+"""def buscar(request):
     termino = request.GET.get("q", "").strip().casefold()
     if termino == "":
         return HttpResponse("Escribe un término de búsqueda: /bares/buscar/?q=camarones")
     return HttpResponse(f"Buscando...{escape(termino)}")
+"""
+def buscar(request):
+    termino = request.GET.get("q","").strip()
 
+<<<<<<< HEAD
 def detalle (request,pk):
     bares_barrio= []
     bar_encontrado = None
     for bar in BARES:
         if bar["id"] == pk:
             bar_encontrado = bar
+=======
+    if termino:
+        resultado = datos.buscar_bares(termino)
+    else:
+        resultado = datos.listar_bares()
+    contexto = {"resultados": resultado, "q": termino}
+    return render(request, "bares/buscar.html", contexto)
+
+def detalle(request, pk):
+    bar = datos.obtener_bar(pk)
+    if bar is None:
+        return HttpResponseNotFound("No hay ningún bar con ese identificador.")
+    return render(request, "bares/detalle.html", {"bar": bar})
+>>>>>>> 65462befd04d4974c0ff30236daead4b13574bf8
 
     if bar_encontrado:
         for bar in BARES:
@@ -96,3 +113,11 @@ def portada(request):
 # Pero despues al ponerle |safe confia y el escapado se desactiva y lo interpreta
 # como una etiqueta real poniendolo en negrita en vez de con las etiquetas como si fuera texto
 # entonces lo peligroso seria que si fuera un <script> pues se ejecutaria tambien por inyeccion HTML
+
+def sugerir(request):
+    if request.method == "POST":
+        # El cliente ha enviado el formulario: procesar.
+        pass
+    else:
+        #Es la primera peticion a la url de surgerir
+        pass
