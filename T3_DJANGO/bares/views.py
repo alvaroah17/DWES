@@ -45,11 +45,21 @@ def buscar(request):
     return HttpResponse(f"Buscando...{escape(termino)}")
 
 def detalle (request,pk):
+    bares_barrio= []
+    bar_encontrado = None
     for bar in BARES:
         if bar["id"] == pk:
-            return render(request, "bares/detalle.html", {"bar" : bar})
-    return HttpResponseNotFound("No hay ningún bar con ese identificador.")
+            bar_encontrado = bar
 
+    if bar_encontrado:
+        for bar in BARES:
+            if bar["barrio"] == bar_encontrado["barrio"] and bar["id"] != bar_encontrado["id"]:
+                bares_barrio.append(bar) 
+        contexto = {"bar" : bar_encontrado, "bares_barrio" : bares_barrio}    
+        return render(request, "bares/detalle.html", contexto )
+    else:
+        return HttpResponseNotFound("No hay ningún bar con ese identificador.")
+        
 def acerca(request):
     return HttpResponse(
         "<p> Esto es una guía creada por Alvaro Aliaño con el framework Django </p>"
